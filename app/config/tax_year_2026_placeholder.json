@@ -1,0 +1,41 @@
+{
+  "tax_year": 2026,
+  "disclaimer": "PLACEHOLDER ONLY. Values must be verified from official IRS and Massachusetts DOR publications before real use.",
+  "federal": {
+    "standard_deduction": {
+      "single": 15000
+    },
+    "brackets": {
+      "single": [
+        {"up_to": 12000, "rate": 0.10},
+        {"up_to": 49000, "rate": 0.12},
+        {"up_to": 103000, "rate": 0.22},
+        {"up_to": 197000, "rate": 0.24},
+        {"up_to": 250000, "rate": 0.32},
+        {"up_to": 620000, "rate": 0.35},
+        {"up_to": null, "rate": 0.37}
+      ]
+    }
+  },
+  "massachusetts": {
+    "flat_rate": 0.05,
+    "personal_exemption": {
+      "single": 4400
+    }
+  },
+  "estimated_tax": {
+    "quarterly_due_dates": [
+      "2026-04-15",
+      "2026-06-15",
+      "2026-09-15",
+      "2027-01-15"
+    ],
+    "safe_harbor": {
+      "enabled": true,
+      "description": "Placeholder safe-harbor assumptions. Verify against IRS/DOR guidance.",
+      "federal_percent_current_year": 0.90,
+      "federal_percent_prior_year": 1.00,
+      "ma_percent_current_year": 0.80
+    }
+  }
+}
