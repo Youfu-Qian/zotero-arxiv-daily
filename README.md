@@ -1,143 +1,143 @@
-<p align="center">
-  <a href="" rel="noopener">
- <img width=200px height=200px src="assets/logo.svg" alt="logo"></a>
-</p>
+# Local-First Personal Tax Estimator (Prototype)
 
-<h3 align="center">Zotero-arXiv-Daily</h3>
+## Implementation plan and assumptions
 
-<div align="center">
+### Plan (this first version)
+1. Build a modular backend-first architecture where tax calculations are independent from the UI.
+2. Put tax-year rules in JSON config files and keep computation logic generic.
+3. Create a simple Streamlit interface for manual data entry and transparent breakdown.
+4. Add parser interfaces/stubs and a human-review-first document flow scaffold.
+5. Add pytest tests for core estimation behavior.
 
-  [![Status](https://img.shields.io/badge/status-active-success.svg)]()
-  ![Stars](https://img.shields.io/github/stars/TideDra/zotero-arxiv-daily?style=flat)
-  [![GitHub Issues](https://img.shields.io/github/issues/TideDra/zotero-arxiv-daily)](https://github.com/TideDra/zotero-arxiv-daily/issues)
-  [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/TideDra/zotero-arxiv-daily)](https://github.com/TideDra/zotero-arxiv-daily/pulls)
-  [![License](https://img.shields.io/github/license/TideDra/zotero-arxiv-daily)](/LICENSE)
-  [<img src="https://api.gitsponsors.com/api/badge/img?id=893025857" height="20">](https://api.gitsponsors.com/api/badge/link?p=PKMtRut1dWWuC1oFdJweyDSvJg454/GkdIx4IinvBblaX2AY4rQ7FYKAK1ZjApoiNhYEeduIEhfeZVIwoIVlvcwdJXVFD2nV2EE5j6lYXaT/RHrcsQbFl3aKe1F3hliP26OMayXOoZVDidl05wj+yg==)
+### Assumptions
+- This is a **planning/estimation tool only**, not filing software.
+- 2026 values are placeholders and must be verified from official IRS and MA DOR guidance.
+- Filing status support starts with `single`.
+- Resident/nonresident tax treatment is not fully specialized yet; dual/unknown status triggers warnings.
 
-</div>
+## Project structure
 
----
-
-<p align="center"> Recommend new arxiv papers of your interest daily according to your Zotero library.
-    <br> 
-</p>
-
-> [!IMPORTANT]
-> Please keep an eye on this repo, and merge your forked repo in time when there is any update of this upstream, in order to enjoy new features and fix found bugs.
-
-## 🧐 About <a name = "about"></a>
-
-> Track new scientific researches of your interest by just forking (and staring) this repo!😊
-
-*Zotero-arXiv-Daily* finds arxiv papers that may attract you based on the context of your Zotero library, and then sends the result to your mailbox📮. It can be deployed as Github Action Workflow with **zero cost**, **no installation**, and **few configuration** of Github Action environment variables for daily **automatic** delivery.
-
-## ✨ Features
-- Totally free! All the calculation can be done in the Github Action runner locally within its quota (for public repo).
-- AI-generated TL;DR for you to quickly pick up target papers.
-- Affiliations of the paper are resolved and presented.
-- Links of PDF and code implementation (if any) presented in the e-mail.
-- List of papers sorted by relevance with your recent research interest.
-- Fast deployment via fork this repo and set environment variables in the Github Action Page.
-- Support LLM API for generating TL;DR of papers.
-- Ignore unwanted Zotero papers using gitignore-style pattern.
-
-## 📷 Screenshot
-![screenshot](./assets/screenshot.png)
-
-## 🚀 Usage
-### Quick Start
-1. Fork (and star😘) this repo.
-![fork](./assets/fork.png)
-
-2. Set Github Action environment variables.
-![secrets](./assets/secrets.png)
-
-Below are all the secrets you need to set. They are invisible to anyone including you once they are set, for security.
-
-| Key | Required | Type |Description | Example |
-| :--- | :---: | :---  | :---  | :--- |
-| ZOTERO_ID | ✅ | str  | User ID of your Zotero account. **User ID is not your username, but a sequence of numbers**Get your ID from [here](https://www.zotero.org/settings/security). You can find it at the position shown in this [screenshot](https://github.com/TideDra/zotero-arxiv-daily/blob/main/assets/userid.png). | 12345678  |
-| ZOTERO_KEY | ✅ | str  | An Zotero API key with read access. Get a key from [here](https://www.zotero.org/settings/security).  | AB5tZ877P2j7Sm2Mragq041H   |
-| ARXIV_QUERY | ✅ | str  | The categories of target arxiv papers. Use `+` to concatenate multiple categories. The example retrieves papers about AI, CV, NLP, ML. Find the abbr of your research area from [here](https://arxiv.org/category_taxonomy).  | cs.AI+cs.CV+cs.LG+cs.CL |
-| SMTP_SERVER | ✅ | str | The SMTP server that sends the email. I recommend to utilize a seldom-used email for this. Ask your email provider (Gmail, QQ, Outlook, ...) for its SMTP server| smtp.qq.com |
-| SMTP_PORT | ✅ | int | The port of SMTP server. | 465 |
-| SENDER | ✅ | str | The email account of the SMTP server that sends you email. | abc@qq.com |
-| SENDER_PASSWORD | ✅ | str | The password of the sender account. Note that it's not necessarily the password for logging in the e-mail client, but the authentication code for SMTP service. Ask your email provider for this.   | abcdefghijklmn |
-| RECEIVER | ✅ | str | The e-mail address that receives the paper list. | abc@outlook.com |
-| MAX_PAPER_NUM | | int | The maximum number of the papers presented in the email. This value directly affects the execution time of this workflow, because it takes about 70s to generate TL;DR for one paper. `-1` means to present all the papers retrieved. | 50 |
-| SEND_EMPTY | | bool | Whether to send an empty email even if no new papers today. | False |
-| USE_LLM_API | | bool | Whether to use the LLM API in the cloud or to use local LLM. If set to `1`, the API is used. Else if set to `0`, the workflow will download and deploy an open-source LLM. Default to `0`. | 0 |
-| OPENAI_API_KEY | | str | API Key when using the API to access LLMs. You can get FREE API for using advanced open source LLMs in [SiliconFlow](https://cloud.siliconflow.cn/i/b3XhBRAm). | sk-xxx |
-| OPENAI_API_BASE | | str | API URL when using the API to access LLMs. If not filled in, the default is the OpenAI URL. | https://api.siliconflow.cn/v1 |
-| MODEL_NAME | | str | Model name when using the API to access LLMs. If not filled in, the default is gpt-4o. Qwen/Qwen2.5-7B-Instruct is recommended when using [SiliconFlow](https://cloud.siliconflow.cn/i/b3XhBRAm). | Qwen/Qwen2.5-7B-Instruct |
-
-There are also some public variables (Repository Variables) you can set, which are easy to edit.
-![vars](./assets/repo_var.png)
-
-| Key | Required | Type | Description | Example |
-| :--- | :---  | :---  | :--- | :--- |
-| ZOTERO_IGNORE | | str | Gitignore-style patterns marking the Zotero collections that should be ignored. One rule one line. Learn more about [gitignore](https://git-scm.com/docs/gitignore). | AI Agent/<br>**/survey<br>!LLM/survey |
-| REPOSITORY | | str | The repository that provides the workflow. If set, the value can only be `TideDra/zotero-arxiv-daily`, in which case, the workflow always pulls the latest code from this upstream repo, so that you don't need to sync your forked repo upon each update, unless the workflow file is changed. | `TideDra/zotero-arxiv-daily` |
-| REF | | str | The specified ref of the workflow to run. Only valid when REPOSITORY is set to `TideDra/zotero-arxiv-daily`. Currently supported values include `main` for stable version, `dev` for development version which has new features and potential bugs. | `main` |
-| LANGUAGE | | str | The language of TLDR; Its value is directly embeded in the prompt passed to LLM | Chinese |
-
-That's all! Now you can test the workflow by manually triggering it:
-![test](./assets/test.png)
-
-> [!NOTE]
-> The Test-Workflow Action is the debug version of the main workflow (Send-emails-daily), which always retrieve 5 arxiv papers regardless of the date. While the main workflow will be automatically triggered everyday and retrieve new papers released yesterday. There is no new arxiv paper at weekends and holiday, in which case you may see "No new papers found" in the log of main workflow.
-
-Then check the log and the receiver email after it finishes.
-
-By default, the main workflow runs on 22:00 UTC everyday. You can change this time by editting the workflow config `.github/workflows/main.yml`.
-
-### Local Running
-Supported by [uv](https://github.com/astral-sh/uv), this workflow can easily run on your local device if uv is installed:
-```bash
-# set all the environment variables
-# export ZOTERO_ID=xxxx
-# ...
-cd zotero-arxiv-daily
-uv run main.py
+```text
+app/
+  config/
+    tax_year_2026_placeholder.json
+  data_models/
+    models.py
+  forms/
+    normalizer.py
+  parsers/
+    interfaces.py
+    stub_parsers.py
+  reports/
+  tax_engine/
+    config_loader.py
+    calculator.py
+  tests/
+    test_tax_engine.py
+  ui/
+    streamlit_app.py
+sample_data/
 ```
-> [!IMPORTANT]
-> The workflow will download and run an LLM (Qwen2.5-3B, the file size of which is about 3G). Make sure your network and hardware can handle it.
 
-> [!WARNING]
-> Other package managers like pip or conda are not tested. You can still use them to install this workflow because there is a `pyproject.toml`, while potential problems exist.
+## Features included in this first version
+- Manual estimator inputs:
+  - W-2 wages
+  - federal withholding
+  - Massachusetts withholding
+  - bank interest / 1099-INT
+  - 1042-S income and withholding
+  - other income
+  - pre-tax deductions
+  - estimated tax payments made
+- Tax year selection (config-driven).
+- Filing status selection (`single` for now).
+- Federal residency status selection with manual-review warning for dual/unknown.
+- Outputs:
+  - federal taxable income and federal tax
+  - MA taxable income and MA tax
+  - withholding totals
+  - balance due/refund estimates
+  - quarterly payment suggestions
+  - step-by-step breakdown table
 
-## 🚀 Sync with the latest version
-This project is in active development. You can subscribe this repo via `Watch` so that you can be notified once we publish new release.
+## Run locally on Windows
 
-![Watch](./assets/subscribe_release.png)
+### Prerequisites
+- Python 3.13
+- pip
 
+### Setup
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install streamlit pytest
+```
 
-## 📖 How it works
-*Zotero-arXiv-Daily* firstly retrieves all the papers in your Zotero library and all the papers released in the previous day, via corresponding API. Then it calculates the embedding of each paper's abstract via an embedding model. The score of a paper is its weighted average similarity over all your Zotero papers (newer paper added to the library has higher weight).
+### Run the Streamlit app
+```powershell
+streamlit run app/ui/streamlit_app.py
+```
 
-The TLDR of each paper is generated by a lightweight LLM (Qwen2.5-3b-instruct-q4_k_m), given its title, abstract, introduction, and conclusion (if any). The introduction and conclusion are extracted from the source latex file of the paper.
+### Run tests
+```powershell
+pytest app/tests -q
+```
 
-## 📌 Limitations
-- The recommendation algorithm is very simple, it may not accurately reflect your interest. Welcome better ideas for improving the algorithm!
-- This workflow deploys an LLM on the cpu of Github Action runner, and it takes about 70s to generate a TLDR for one paper. High `MAX_PAPER_NUM` can lead the execution time exceed the limitation of Github Action runner (6h per execution for public repo, and 2000 mins per month for private repo). Commonly, the quota given to public repo is definitely enough for individual use. If you have special requirements, you can deploy the workflow in your own server, or use a self-hosted Github Action runner, or pay for the exceeded execution time.
+## Tax parameter configuration
+- Tax rules are loaded from `app/config/tax_year_<YEAR>_placeholder.json`.
+- You can add new years by copying and editing config files.
+- **TODO:** Verify every numeric value from official IRS + MA DOR sources before relying on output.
 
-## 👯‍♂️ Contribution
-Any issue and PR are welcomed! But remember that **each PR should merge to the `dev` branch**.
+## Document-reading architecture (scaffold)
+- `parsers/interfaces.py` defines parser contracts.
+- `parsers/stub_parsers.py` includes initial W-2 parser stub.
+- `forms/normalizer.py` keeps `raw_box_values` and `confirmed_box_values` separate.
+- Intended workflow:
+  1. Parse uploaded form (raw extraction).
+  2. Show extracted values to user.
+  3. User edits/confirms values.
+  4. Only confirmed values feed tax engine.
 
-## 📃 License
-Distributed under the AGPLv3 License. See `LICENSE` for detail.
+## TODO roadmap
 
-## ❤️ Acknowledgement
-- [pyzotero](https://github.com/urschrei/pyzotero)
-- [arxiv](https://github.com/lukasschwab/arxiv.py)
-- [sentence_transformers](https://github.com/UKPLab/sentence-transformers)
-- [llama-cpp-python](https://github.com/abetlen/llama-cpp-python)
+### Parsing and form support
+- Add concrete parsers for:
+  - W-2
+  - 1042-S
+  - 1099-INT
+- Then extend to:
+  - 1099-DIV
+  - 1099-B
+  - 1098-T
+- Add PDF text extraction adapters and optional local OCR adapters.
+- Add confidence scoring by field and explicit “needs review” flags.
 
-## ☕ Buy Me A Coffee
-If you find this project helpful, welcome to sponsor me via WeChat or via [ko-fi](https://ko-fi.com/tidedra).
-![wechat_qr](assets/wechat_sponsor.JPG)
+### Tax logic improvements
+- Add resident vs nonresident specialized federal logic.
+- Add multi-status filing options beyond single.
+- Add MA-specific edge cases (e.g., interest/dividend treatment where applicable).
+- Add safe-harbor module using prior-year tax and annualized income options.
 
+### Scenario and planning modules
+- Scenario planner:
+  - additional interest
+  - estimated tax payment what-if
+  - withholding continuation projection
+- Paycheck extrapolator for biweekly/monthly paychecks.
+- Estimated tax helper:
+  - due dates tracker
+  - payments made tracker
+  - remaining payment suggestions
 
-## 🌟 Star History
+### Reporting and export
+- CSV/JSON export of summaries and normalized form data.
+- Markdown report generation.
+- Optional PDF report generation.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=TideDra/zotero-arxiv-daily&type=Date)](https://star-history.com/#TideDra/zotero-arxiv-daily&Date)
+### Privacy and security
+- Keep all processing local by default.
+- Put future cloud integrations behind explicit, off-by-default opt-in.
+- Add local encrypted storage option for sensitive records.
+
+## Disclaimer
+This tool provides educational estimates only and does not replace professional tax advice or official tax filing software.
